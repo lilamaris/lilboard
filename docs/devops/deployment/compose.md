@@ -1,6 +1,6 @@
 # Docker Compose로 실행
 
-[compose.yaml](../../../compose.yaml)은 board-service와 PostgreSQL을 단일 Docker 호스트에서 실행하는 방식이다. 동일한 [앱 이미지](container-image.md)를 사용하며, Compose는 배포·실행 방식 중 하나로 제공한다. Kubernetes·ECS 등 다른 플랫폼을 선택하면 해당 플랫폼의 실행 정의를 별도로 구성한다.
+[compose.yaml](../../../docker/compose.yaml)은 board-service와 PostgreSQL을 단일 Docker 호스트에서 실행하는 방식이다. 동일한 [앱 이미지](container-image.md)를 사용하며, Compose는 배포·실행 방식 중 하나로 제공한다. Kubernetes·ECS 등 다른 플랫폼을 선택하면 해당 플랫폼의 실행 정의를 별도로 구성한다.
 
 모든 명령은 저장소 루트 기준이다. Docker Engine과 Docker Compose 플러그인이 필요하다. 현재 구성은 개발·실행 검증에 사용할 수 있으며, 운영 적용 전에는 아래 운영 항목을 확정해야 한다.
 
@@ -8,8 +8,8 @@
 
 | 파일 | 역할 |
 |---|---|
-| [compose.yaml](../../../compose.yaml) | 앱 이미지·빌드 정의, DB 연결, 포트, 데이터 볼륨·healthcheck·재시작 정책 |
-| [.env.example](../../../.env.example) | Compose 변수 목록과 안전한 예시. 실제 값은 `.env` 또는 실행 환경에서 제공 |
+| [compose.yaml](../../../docker/compose.yaml) | 앱 이미지·빌드 정의, DB 연결, 포트, 데이터 볼륨·healthcheck·재시작 정책 |
+| [.env.example](../../../docker/.env.example) | Compose 변수 목록과 안전한 예시. 실제 값은 `.env` 또는 실행 환경에서 제공 |
 | [Dockerfile](../../../board-service/launcher/Dockerfile) | 소스 빌드 시 사용할 앱 이미지 정의 |
 
 ### 서비스와 데이터

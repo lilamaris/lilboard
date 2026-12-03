@@ -1,3 +1,6 @@
+import org.gradle.kotlin.dsl.named
+import org.springframework.boot.gradle.tasks.bundling.BootJar
+
 plugins {
     id("spring.base")
     id("spring.observability")
@@ -9,6 +12,11 @@ plugins {
 group = "com.lilamaris.lilboard"
 
 version = "0.0.1-SNAPSHOT"
+
+tasks.named<BootJar>("bootJar") {
+    enabled = true
+    archiveFileName.set("board-service.jar")
+}
 
 dependencies {
     implementation(project(":board-service:domain"))

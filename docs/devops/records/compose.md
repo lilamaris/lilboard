@@ -4,7 +4,7 @@
 
 ## Compose 구성
 
-대상: `compose.yaml`(PostgreSQL + healthcheck, 앱의 `depends_on: service_healthy`)
+대상: `../../../docker/compose.yaml`(PostgreSQL + healthcheck, 앱의 `depends_on: service_healthy`)
 
 앱·PostgreSQL 구성, 소스 빌드·기존 이미지 선택, DB healthcheck·볼륨·재시작 정책. 새 볼륨 기동·API·앱 재시작·down/up 데이터 유지 확인(2026-10-23). [Compose 검증 기록](#compose-검증-기록) 참조
 

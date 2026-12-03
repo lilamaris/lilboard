@@ -38,8 +38,8 @@ out/
 
 ### Environment secrets ###
 .env
-.env.*
-!.env.example
+docker/.env.example
+!docker/.env.example
 
 ### Python ###
 __pycache__/

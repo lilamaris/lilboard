@@ -23,7 +23,7 @@ Prometheus는 관측성 호스트에 있고 앱 호스트에는 `postgres_export
 
 Boot 4.1.2는 표준 OTel 환경 변수를 Boot 속성에 매핑한다. `OTEL_EXPORTER_OTLP_ENDPOINT`는 `management.opentelemetry.tracing.export.otlp.endpoint`(base + `/v1/traces`)와 `management.opentelemetry.logging.export.otlp.endpoint`(base + `/v1/logs`)로 해석된다. 신호별 `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT`, `OTEL_EXPORTER_OTLP_LOGS_ENDPOINT`도 지원한다.
 
-`compose.yaml`은 `OTEL_EXPORTER_OTLP_ENDPOINT`를 그대로 전달하고 `extra_hosts`로 `host.docker.internal`을 추가한다. Boot는 빈 값의 환경 변수를 건너뛰므로 미설정 시 exporter 기본값을 사용한다. 원격 관측성 호스트 주소로 설정하는 것이 권장 경로다.
+`../../../docker/compose.yaml`은 `OTEL_EXPORTER_OTLP_ENDPOINT`를 그대로 전달하고 `extra_hosts`로 `host.docker.internal`을 추가한다. Boot는 빈 값의 환경 변수를 건너뛰므로 미설정 시 exporter 기본값을 사용한다. 원격 관측성 호스트 주소로 설정하는 것이 권장 경로다.
 
 `OTEL_EXPORTER_OTLP_ENDPOINT`는 `.env.example`에 예시 값으로 기록했다. 실제 `.env`에는 원격 관측성 호스트 주소와, 필요하면 `TRACING_SAMPLING_PROBABILITY`를 넣는다.
 

@@ -1,48 +1,50 @@
-# 프로젝트
-- Java 기반 Gradle 멀티 모듈 프로젝트다.
-- `board-service/domain`은 게시판 도메인, `kernel`은 공통 코드, `build-logic`은 공통 빌드 설정을 관리한다.
+# lilserve
 
-# 변경 원칙
-- 요청 범위에 필요한 변경에 집중하고, 수정 영역의 기존 설계를 존중한다.
-- 아래 테스트 규칙을 기존 테스트 스타일보다 우선한다. 복사해 온 `kernel` 테스트는 규칙의 근거로 삼지 않는다.
+Java 21 + Spring Boot 4, Gradle Kotlin DSL.
 
-# 포맷
-- `.editorconfig`와 Spotless 설정을 따른다.
-- 루트에서 `./gradlew spotlessApply`로 정리하고, `./gradlew spotlessCheck`로 검사한다. `build`에도 포맷 검사가 포함된다.
+## Commands
 
-# 테스트
-- JUnit 5와 AssertJ를 사용하며, Mock이 필요하면 Mockito를 사용한다.
-- 추가·변경한 동작을 검증하고, 버그 수정에는 회귀 테스트를 작성한다.
-- 테스트 하나는 하나의 시나리오를 검증한다. 관련 단언은 함께 작성할 수 있다.
-- 정상 동작과 중요한 경계값·실패 조건을 검증한다.
-- 공개된 동작과 결과를 검증하고, 내부 메서드나 호출 순서에 대한 의존을 피한다.
-- 도메인 로직은 Spring 컨텍스트 없이 단위 테스트하고, DB·프레임워크 연동은 필요한 범위의 통합 테스트로 검증한다.
-- Mock은 외부 의존성 대체에 사용하고, 단순한 값 객체는 실제 객체를 사용한다.
-- 실행 순서·공유 상태에 의존하지 않으며, 시간·난수는 제어할 수 있게 한다.
-- 테스트 메서드명은 영어 camelCase로 작성한다.
-- JUnit Jupiter 엔진으로 실행하는 테스트 클래스의 테스트 메서드(`@Test`, `@ParameterizedTest`, `@RepeatedTest`, `@TestFactory`, `@TestTemplate` 등)에는 조건과 기대 결과를 설명하는 한국어 `@DisplayName`을 작성한다. Spring 테스트도 Jupiter로 실행하면 이 규칙을 적용한다. 클래스 수준의 `@DisplayName`은 선택 사항이다.
-- ArchUnit 전용 엔진으로 실행하는 `@ArchTest`에는 Jupiter의 `@DisplayName`을 사용하지 않는다. `@ArchTest`와 `@AnalyzeClasses`를 유지하고, 각 규칙의 `.as("한국어 규칙 설명")`으로 검증 의도를 작성한다. `.as()`는 규칙 설명과 실패 메시지를 위한 것이며 IDE 테스트 표시 이름을 바꾸지 않는다.
-- 그 밖의 테스트 엔진에서는 해당 엔진이 지원하는 명명 방식을 사용한다. Jupiter 전용 어노테이션을 다른 엔진에도 일괄 적용하지 않는다.
-- 기존 테스트는 수정하는 부분부터 적용한다. 전체 정리는 별도 작업으로 진행한다.
-- 변경한 모듈의 관련 테스트를 실행하고, 결과와 실행하지 못한 항목·이유를 보고한다.
+- Gate: `./gradlew spotlessApply` then `./gradlew clean build` must pass before declaring a task complete.
 
-# 협업: 이슈·PR
-- 이슈·PR 작성 시 `.github/ISSUE_TEMPLATE/`과 `.github/PULL_REQUEST_TEMPLATE.md`의 해당 템플릿을 사용한다.
-- 버그 이슈에는 기대한 동작·실제 동작·실행 환경·재현 방법을, 기능·개선 이슈에는 목적과 확인 가능한 완료 기준을 기록한다.
-- PR 본문에는 변경 목적·주요 변경·검증 결과를 간결하게 작성하고, 운영 영향이나 주의사항이 있으면 포함한다. 관련 이슈는 연결하되 없으면 생략한다.
-- 자동 테스트 요약 코멘트가 있어도 작성자가 수행한 검증과 한계를 PR 본문에 남긴다. 테스트 미실행·실패 시 이유를 명시한다.
+## Index
 
-# CI·DevOps 변경
-- 테스트 실행과 결과 게시의 권한을 분리한다. 쓰기 권한을 가진 결과 게시 workflow에서는 PR 코드를 체크아웃하거나 실행하지 않는다.
-- workflow 변경은 actionlint와 변경한 로직에 필요한 검증을 수행한다. 로컬 검증과 원격 실행 확인을 구분하고, 기본 브랜치 반영 후에만 확인 가능한 동작은 미확인 상태로 보고한다.
-- 필수 검사가 실행되지 않아 대기 중이면 해당 workflow가 PR 브랜치에 포함되어 있는지와 선행 PR의 머지 여부를 확인한다.
-- DevOps 변경 시 `docs/devops/checklist.md`를 함께 갱신한다. 구성 완료와 실제 동작 확인을 구분하고, 완료 근거·확인 일자·커밋 또는 실행 링크를 기록한다. 체크리스트에는 상태·완료 기준·상세 근거 링크를, 상세 설정·실행 이력은 `docs/devops/records/`의 항목별 문서에, DevOps 정책 결정은 `docs/devops/adr/`에 남긴다.
+- `gradle/libs.versions.toml` — source of truth for dependencies and versions; reuse existing entries before adding one.
+- `build-logic/convention` — convention plugins; apply them in the root build, never configure java/jacoco/spotless directly.
+- `settings.gradle.kts` — module layout source of truth; new modules apply `java.module` (plain Java) or `spring.base`/`spring.platform`, package root `com.lilamaris.lilserve.<context>`.
+- `.github/` — issue and PR templates; every change starts from an issue.
 
-# 커밋
-- 사용자가 해당 작업에 대해 명시적으로 요청한 경우에만 커밋한다. 작업 완료만으로 자동 커밋하지 않는다.
-- 이전 작업의 커밋 요청을 이후 작업의 커밋 허용으로 해석하지 않는다.
-- `<아이콘> <type>: <한국어 요약>` 형식으로 작성한다.
-- type별 아이콘은 `✨ feat`, `🐛 fix`, `♻️ refactor`, `✅ test`, `📝 docs`, `🔧 chore`를 사용한다.
-- 예: `✨ feat: 게시판 생성 기능 추가`
-- 하나의 커밋에는 하나의 논리적 변경을 담는다.
-- 스쿼시 머지 시 스쿼시된 커밋 메시지도 위 형식을 따른다. CI는 PR의 각 커밋 메시지를 검증하며(`.github/workflows/ci.yml`의 `commit-message` job), 스쿼시 머지를 채택하면 스쿼시 커밋 메시지(또는 PR 제목)가 이 형식을 따라야 한다.
+## Code
+
+- English in source files; Korean only in `@DisplayName`, `@ArchTest` descriptions, and commit messages.
+- Extract long conditions and long functions into small, well-named helpers.
+- JavaDoc on every public method in `src/main`.
+- Constructor injection, never field `@Autowired`. DTOs and value objects are `records`; JPA entities stay mutable.
+
+## Migrations
+
+- Flyway scripts live in the owning module: `src/main/resources/db/migration/V<n>__<snake_case>.sql`; never edit an applied migration, add the next one.
+- Uniqueness, checks, and FKs are enforced in SQL, not only in Java validation (`V1__create_room_seat.sql` as the pattern).
+
+## Tests
+
+- Write tests only when strictly necessary; add a regression test for every bug fix.
+- `check` enforces 80% line coverage (`jacocoTestCoverageVerification` via `java.coverage`); add real tests, not filler, to meet it.
+- `coverage.minimum` and `coverage.excludes` are per-module gradle properties; an exclusion needs a stated reason in the PR, and never lower the minimum to pass `check`.
+- JUnit 5 + AssertJ. Mockito only for external dependencies; real objects for value objects.
+- Unit: domain logic without a Spring context. Integration: only the DB/framework scope needed.
+- One scenario per test; test public behavior and results, not internal methods or call order.
+- English camelCase method names. Every Jupiter test method gets a Korean `@DisplayName`, and every test class gets a Korean class-level `@DisplayName`; `@ArchTest` rules use `.as("korean rule description")` without `@DisplayName`.
+- Apply to tests you touch; bulk cleanup is a separate task.
+
+## Issues and PRs
+
+- Every change starts from an issue: bugs use `.github/ISSUE_TEMPLATE/bug_report.md` (repro steps required), features use `feature_request.md`; its `완료 기준` checklist is the scope — do not exceed it.
+- One branch per issue: `<type>/<kebab-scope>` reusing the commit types. Example: `feat/reservation-domain`, `fix/room-delete`.
+- PR body follows `.github/PULL_REQUEST_TEMPLATE.md` (Korean): 변경 내용, 검증, 관련 이슈. Link issues with `Closes #N` in the PR body, not in the commit message.
+- `검증` lists only what actually ran: `./gradlew spotlessApply`, `./gradlew clean build`, targeted `:module:test`. A skipped check needs its reason stated; never claim verification you did not run.
+- A bug-fix PR is not opened without a regression test (see Tests).
+
+## Commits
+
+- Commit only when the user explicitly asks; a finished task is not permission, and a prior approval does not carry over.
+- One logical change per commit: `<icon> <type>: <Korean summary>` — `✨ feat`, `🐛 fix`, `♻️ refactor`, `✅ test`, `📝 docs`, `🔧 chore`. Example: `✨ feat: 게시판 생성 기능 추가`.

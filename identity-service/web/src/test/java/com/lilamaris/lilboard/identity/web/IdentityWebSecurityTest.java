@@ -6,10 +6,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 import com.jayway.jsonpath.JsonPath;
-import com.lilamaris.lilboard.identity.application.CredentialService;
 import com.lilamaris.lilboard.identity.application.exception.EmailAlreadyRegisteredException;
 import com.lilamaris.lilboard.identity.application.port.in.command.RegisterAccountCommand;
 import com.lilamaris.lilboard.identity.application.port.in.result.RegisterAccountResult;
+import com.lilamaris.lilboard.identity.application.service.CredentialService;
 import com.lilamaris.lilboard.identity.application.service.LoginService;
 import com.lilamaris.lilboard.identity.web.controller.AuthController;
 import com.lilamaris.lilboard.identity.web.controller.JwkSetController;

@@ -6,6 +6,7 @@ import static org.mockito.Mockito.*;
 import com.lilamaris.lilboard.identity.application.exception.EmailAlreadyRegisteredException;
 import com.lilamaris.lilboard.identity.application.port.in.command.RegisterAccountCommand;
 import com.lilamaris.lilboard.identity.application.port.out.AccountPort;
+import com.lilamaris.lilboard.identity.application.service.CredentialService;
 import com.lilamaris.lilboard.identity.domain.Account;
 import java.time.*;
 import java.util.*;

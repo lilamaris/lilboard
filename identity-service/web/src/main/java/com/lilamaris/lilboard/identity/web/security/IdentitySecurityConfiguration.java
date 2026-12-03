@@ -1,6 +1,6 @@
 package com.lilamaris.lilboard.identity.web.security;
 
-import com.lilamaris.lilboard.identity.application.CredentialService;
+import com.lilamaris.lilboard.identity.application.service.CredentialService;
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jose.jwk.source.ImmutableJWKSet;

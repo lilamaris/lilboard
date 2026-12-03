@@ -1,4 +1,4 @@
-package com.lilamaris.lilboard.identity.application;
+package com.lilamaris.lilboard.identity.application.service;
 
 import com.lilamaris.lilboard.identity.application.exception.EmailAlreadyRegisteredException;
 import com.lilamaris.lilboard.identity.application.port.in.RegisterAccountUseCase;

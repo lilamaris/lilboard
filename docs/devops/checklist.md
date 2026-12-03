@@ -62,7 +62,7 @@ P0를 우선 진행하되, 독립적인 P1 공통 컨테이너 구성과 로컬 
 | ☐ | 배포 대상·레지스트리·Runner·시크릿 관리 방식 결정 | 아래 결정 항목을 ADR에 기록한 뒤 관련 구성 진행 |
 | ☑ | `Dockerfile`(multi-stage 또는 layered jar, 비루트 사용자, OCI 레이블) | [설정·검증 기록](records/container-image.md#dockerfile) |
 | ☑ | `.dockerignore` | [설정·검증 기록](records/container-image.md#docker-빌드-컨텍스트) |
-| ☑ | `compose.yaml`(PostgreSQL + healthcheck, 앱의 `depends_on: service_healthy`) | [설정·검증 기록](records/compose.md#compose-구성) |
+| ☑ | `../../docker/compose.yaml`(PostgreSQL + healthcheck, 앱의 `depends_on: service_healthy`) | [설정·검증 기록](records/compose.md#compose-구성) |
 | ☑ | `.env.example` | [설정·검증 기록](records/compose.md#환경-변수-예시) |
 | ☐ | `scripts/` | 문서화된 명령으로 로컬 기동·종료·검증을 재현하고 데이터 삭제 명령은 구분 |
 | ☐ | 이미지 빌드·push와 git SHA·릴리스 태그 정책 | [설정·검증 기록](records/container-image.md#이미지-게시-후속-작업) |

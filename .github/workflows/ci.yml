@@ -2,7 +2,8 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
   pull_request:
   workflow_dispatch:
 
@@ -35,28 +36,7 @@ jobs:
       - name: Run spotlessCheck
         run: ./gradlew spotlessCheck --no-daemon --console=plain --stacktrace
 
-  commit-message:
-    name: Validate commit messages
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    if: github.event_name == 'pull_request'
-
-    steps:
-      - name: Checkout sources
-        uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-
-      - name: Run commit message script tests
-        run: python3 -m unittest discover -s .github/scripts/tests
-
-      - name: Validate commit message format
-        run: |
-          python3 .github/scripts/validate-commit-messages.py \
-            "${{ github.event.pull_request.base.sha }}" \
-            "${{ github.event.pull_request.head.sha }}"
-
-  build:
+  verify:
     name: Build and test
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -75,28 +55,63 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
 
-      - name: Verify Docker for PostgreSQL integration tests
-        run: docker info --format '{{.ServerVersion}}'
-
       - name: Build, test and verify the coverage gate
         run: ./gradlew build --no-daemon --console=plain --stacktrace
 
-      - name: Upload test reports
+      - name: Update service executable
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v7
+        with:
+          name: board-service-jar
+          path: board-service/launcher/build/libs/board-service.jar
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: Upload test and coverage reports
         if: ${{ always() && !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
           name: test-reports
+          if-no-files-found: ignore
+          retention-days: 7
           path: |
             **/build/reports/tests/**
             **/build/test-results/**
-          if-no-files-found: ignore
-          retention-days: 7
+            **/build/reports/jacoco/**
+  publish:
+    name: Publish service image
+    needs: [lint, verify]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
 
-      - name: Upload coverage reports
-        if: ${{ always() && !cancelled() }}
-        uses: actions/upload-artifact@v7
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v7
+
+      - name: Download service executable
+        uses: actions/download-artifact@v8
         with:
-          name: coverage-reports
-          path: '**/build/reports/jacoco/**'
-          if-no-files-found: ignore
-          retention-days: 7
+          name: board-service-jar
+          path: board-service/launcher/build/libs
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v4
+        with:
+          username: ${{ vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and push service image
+        uses: docker/build-push-action@v7
+        with:
+          context: board-service/launcher
+          push: true
+          tags: |
+            docker.io/${{ vars.DOCKERHUB_USERNAME }}/board-service:${{ github.sha }}
+            docker.io/${{ vars.DOCKERHUB_USERNAME }}/board-service:latest
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}

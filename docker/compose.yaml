@@ -1,0 +1,33 @@
+services:
+  board-service:
+    image: lilamaris/board-service:${APP_IMAGE_TAG:-latest}
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: "${LILBOARD_DATASOURCE_URL:-jdbc:postgresql://postgres:5432/${POSTGRES_DB:-lilboard}}"
+      DB_USERNAME: "${LILBOARD_DATASOURCE_USERNAME:-lilboard}"
+      DB_PASSWORD: "${LILBOARD_DATASOURCE_PASSWORD:-lilboard}"
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "${BIND_HOST:-127.0.0.1}:${APP_BIND_PORT:-8080}:8080"
+      - "${MANAGEMENT_BIND_HOST:-127.0.0.1}:${LILBOARD_MANAGEMENT_SERVER_PORT:-8081}:${LILBOARD_MANAGEMENT_SERVER_PORT:-8081}"
+
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: "${POSTGRES_DB:-lilboard}"
+      POSTGRES_USER: "${LILBOARD_DATASOURCE_USERNAME:-lilboard}"
+      POSTGRES_PASSWORD: "${LILBOARD_DATASOURCE_PASSWORD:-lilboard}"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    volumes:
+      - lilboard-postgres:/var/lib/postgresql
+
+volumes:
+  lilboard-postgres:
